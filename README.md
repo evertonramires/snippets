@@ -1,5 +1,13 @@
 # snippets
 
+## tiff2video.sh: TIFF folders → MP4 videos (interactive, recommended)
+
+Asks for the folder, contrast (default 1.5), brightness (default 1) and fps (default 20). Makes a short side-by-side preview (original vs new settings) before the full run. Every subfolder with TIFFs gets its own video in `<folder>/videos/`. Shows folder x/y, frame x/y, % per folder, % total and ETA. Stop with Ctrl+C and run again to continue: finished videos are skipped. Downloads ffmpeg to `~/ffmpeg` if missing.
+
+```sh
+bash <(curl -sL raw.githubusercontent.com/evertonramires/snippets/main/tiff2video.sh)
+```
+
 ## TIFF sequence → MP4 (macOS, hardware encoder, 20 fps, numeric frame order)
 
 Run inside the TIFF folder. Needs `~/ffmpeg`. Sorts frames by the number after the last `_`, makes renumbered symlinks in `s/` (no copies), skips gaps.
