@@ -8,6 +8,12 @@ Asks for the folder, contrast (default 1.5), brightness (default 1) and fps (def
 bash <(curl -sL raw.githubusercontent.com/evertonramires/snippets/main/tiff2video.sh)
 ```
 
+Or keep a copy in your home folder (works offline after this) and run it from there:
+
+```sh
+curl -sL raw.githubusercontent.com/evertonramires/snippets/main/tiff2video.sh -o ~/tiff2video.sh && bash ~/tiff2video.sh
+```
+
 ## TIFF sequence → MP4 (macOS, hardware encoder, 20 fps, numeric frame order)
 
 Run inside the TIFF folder. Needs `~/ffmpeg`. Sorts frames by the number after the last `_`, makes renumbered symlinks in `s/` (no copies), skips gaps.
