@@ -15,3 +15,11 @@ Get `~/ffmpeg` (Intel Mac):
 ```sh
 cd ~ && curl -L ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/ffmpeg.zip -o f.zip && unzip -o f.zip && chmod +x ffmpeg
 ```
+
+## Slow encode? Check for leftover ffmpeg runs and CPU throttling (macOS)
+
+Run while it's encoding. More than one ffmpeg line means old runs are still going and sharing the CPU and disk. A `CPU_Speed_Limit` below 100 means the Mac is throttling because it's too hot.
+
+```sh
+ps -Ao pid,pcpu,etime,command | grep '[f]fmpeg'; pmset -g therm
+```
