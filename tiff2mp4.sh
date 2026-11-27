@@ -1,1 +1,1 @@
-rm -rf s; mkdir s && ls | grep 'tiff$' | awk -F_ '{print $NF+0, $0}' | sort -n | awk '{printf "ln -s ../%s s/%06d.tiff\n", $2, NR-1}' | sh && ~/ffmpeg -y -framerate 20 -i s/%06d.tiff -c:v h264_videotoolbox -b:v 20M o.mp4
+rm -rf s; mkdir s && ls | grep 'tiff$' | awk -F_ '{print $NF+0, $0}' | sort -n | perl -ane 'symlink("../$F[1]", sprintf("s/%06d.tiff",$.-1))' && ~/ffmpeg -y -framerate 20 -i s/%06d.tiff -c:v h264_videotoolbox -b:v 20M o.mp4
