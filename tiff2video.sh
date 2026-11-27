@@ -4,7 +4,7 @@
 # Point it at one folder. Every folder inside it (at any depth) that has
 # .tif/.tiff files gets its own video. Frames are ordered by the last number in
 # the file name (…_7.tiff before …_10.tiff). Same settings for all folders.
-# Videos go to <folder>/videos/. Existing videos with the same settings are
+# Videos go to <folder>/videos/, previews to <folder>/videos/previews/. Existing videos with the same settings are
 # skipped, so you can stop with Ctrl+C and re-run to continue.
 #
 # Run:  bash <(curl -sL raw.githubusercontent.com/evertonramires/snippets/main/tiff2video.sh)
@@ -16,6 +16,8 @@ set -o pipefail
 exec 3<"${T2V_INPUT:-/dev/tty}" || { echo "ERROR: needs an interactive terminal" >&2; exit 1; }
 BITRATE=20M
 
+IS_MAC=0; [ "$(uname -s)" = Darwin ] && IS_MAC=1
+mac_open() { [ "$IS_MAC" = 1 ] && open "$1"; return 0; }
 say()  { printf '%s\n' "$*"; }
 die()  { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 ask()  { # ask "question" default -> REPLY
@@ -139,13 +141,14 @@ while :; do
         rm -rf "$TMP/prev"; mkdir "$TMP/prev"
         link_frames "${DIRS[$p]}" "$TMP/prev" >/dev/null || { say "  Could not read frames."; continue; }
         PF=$(awk "BEGIN{n=int($PSEC*$FPS+0.5); print (n<1?1:n)}")
-        PREV="$TMP/preview_c${C}_b${B}_${FPS}fps.mp4"
+        mkdir -p "$OUT/previews" || die "cannot create $OUT/previews"
+        PREV="$OUT/previews/preview_c${C}_b${B}_${FPS}fps.mp4"
         say "  Making a ${PSEC}s preview: LEFT = original, RIGHT = new settings ..."
         if "$FF" -hide_banner -loglevel error -y -framerate "$FPS" -i "$TMP/prev/%07d.tif" -frames:v "$PF" \
              -filter_complex "[0:v]scale=trunc(iw/4)*2:trunc(ih/4)*2,split[a][b];[b]$FILTER[n];[a]format=yuv420p[o];[o][n]hstack" \
              $ENC_OPTS "$PREV" </dev/null; then
           say "  Preview ready: $PREV"
-          command -v open >/dev/null 2>&1 && open "$PREV"
+          mac_open "$PREV"
         else
           say "  Preview failed (see error above)."
         fi
@@ -214,5 +217,5 @@ say ""
 say "Finished in $(hms $((SECONDS-START))): $OK made, $SKIP skipped (already existed), $(printf "$FAILED" | grep -c .) failed."
 [ -n "$FAILED" ] && printf "Failed folders:$FAILED\n"
 say "Videos are in: $OUT"
-command -v open >/dev/null 2>&1 && open "$OUT"
+mac_open "$OUT"
 exit 0
