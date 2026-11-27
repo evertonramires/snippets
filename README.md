@@ -2,10 +2,12 @@
 
 ## TIFF sequence → MP4 (macOS, hardware encoder, 20 fps, numeric frame order)
 
-Run inside the TIFF folder. Needs `~/ffmpeg`.
+Run inside the TIFF folder. Needs `~/ffmpeg`. Sorts frames by the number after the last `_`, skips gaps.
+
+Or: `curl -sL raw.githubusercontent.com/evertonramires/snippets/main/tiff2mp4.sh | sh`
 
 ```sh
-p=$(ls | grep -m1 'tiff$' | sed 's/_[0-9]*\.tiff$//'); ~/ffmpeg -y -framerate 20 -i "${p}_%d.tiff" -c:v h264_videotoolbox -b:v 20M o.mp4
+ls | grep 'tiff$' | awk -F_ '{print $NF+0, $0}' | sort -n | sed "s/^[0-9]* /file '/;s/$/'/" > l.txt && ~/ffmpeg -y -r 20 -f concat -i l.txt -c:v h264_videotoolbox -b:v 20M o.mp4
 ```
 
 Get `~/ffmpeg` (Intel Mac):
