@@ -23,3 +23,11 @@ Run while it's encoding. More than one ffmpeg line means old runs are still goin
 ```sh
 ps -Ao pid,pcpu,etime,command | grep '[f]fmpeg'; pmset -g therm
 ```
+
+## Same, with more contrast
+
+`contrast=1.5` = 50% more contrast (1 = unchanged, 2 = double). Add `:brightness=0.05` for brighter (range -1 to 1).
+
+```sh
+rm -rf s; mkdir s && ls | grep 'tiff$' | awk -F_ '{print $NF+0, $0}' | sort -n | perl -ane 'symlink("../$F[1]", sprintf("s/%06d.tiff",$.-1))' && ~/ffmpeg -y -framerate 20 -i s/%06d.tiff -vf eq=contrast=1.5 -c:v h264_videotoolbox -b:v 20M o.mp4
+```
